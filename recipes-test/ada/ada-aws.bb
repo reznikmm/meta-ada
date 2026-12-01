@@ -12,9 +12,9 @@ SRC_URI = "file://ada_aws.gpr \
 
 S = "${UNPACKDIR}"
 
-DEPENDS = "aws"
+DEPENDS = "aws qemu-native"
 
-inherit gprbuild
+inherit gprbuild qemu
 
 do_compile() {
 	${GPRBUILD} -XLIBRARY_TYPE=relocatable ada_aws.gpr
@@ -23,3 +23,29 @@ do_compile() {
 do_install() {
 	${GPRINSTALL} --mode=usage -XLIBRARY_TYPE=relocatable ada_aws.gpr
 }
+
+python enable_loopback () {
+    try:
+        bb.utils.enable_loopback_networking()
+    except PermissionError:
+        bb.debug(1, "The network isn't isolated")
+}
+
+do_run_tests () {
+	run="env ${@qemu_wrapper_cmdline(d, '${STAGING_DIR_HOST}', ['${STAGING_DIR_HOST}${libdir}', '${STAGING_DIR_HOST}${base_libdir}'])}"
+
+	$run ${B}/aws-pong &
+	server=$!
+
+	status=0
+	$run ${B}/aws-ping || status=$?
+	kill $server || true
+	if [ $status -ne 0 ]; then
+		bbfatal "aws-ping failed"
+	fi
+}
+do_run_tests[doc] = "Run the client and the server using qemu-user"
+do_run_tests[prefuncs] += "enable_loopback"
+do_run_tests[nostamp] = "1"
+
+addtask do_run_tests after do_compile
