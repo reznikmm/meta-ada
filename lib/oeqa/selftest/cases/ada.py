@@ -9,6 +9,7 @@
 import shutil
 import unittest
 from oeqa.selftest.case import OESelftestTestCase
+from oeqa.core.decorator.data import skipIfNotDataVar
 from oeqa.utils.commands import bitbake
 
 def skipIfNoGnat():
@@ -19,6 +20,7 @@ def skipIfNoGnat():
 class AdaToolchain(OESelftestTestCase):
 
     @skipIfNoGnat()
+    @skipIfNotDataVar("TCLIBC", "glibc", "The Ada runtime needs glibc")
     def test_toolchain_ada(self):
         """
         Test that Ada works by building a Hello, World binary and a library.
@@ -29,6 +31,7 @@ class AdaToolchain(OESelftestTestCase):
         bitbake('ada-helloworld ada-xmlada')
 
     @skipIfNoGnat()
+    @skipIfNotDataVar("TCLIBC", "glibc", "The Ada runtime needs glibc")
     def test_toolchain_ada_vendor_lib64(self):
         """
         Test that Ada works with a vendor other than the default and lib64.
