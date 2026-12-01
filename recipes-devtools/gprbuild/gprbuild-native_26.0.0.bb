@@ -4,7 +4,7 @@ SUMMARY = "Project based build tool for Ada and other languages"
 HOMEPAGE = "https://github.com/AdaCore/gprbuild"
 DESCRIPTION = "GPRbuild automates the construction of multi-language systems which are \
 described by GNAT project files. It replaces the project support of gnatmake."
-LICENSE = "GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1"
+LICENSE = "GPL-3.0-or-later & GPL-3.0-with-GCC-exception"
 LIC_FILES_CHKSUM = "file://COPYING3;md5=d32239bcb673463ab874e80d47fae504 \
                     file://COPYING.RUNTIME;md5=8cede8e16f1bb02523484d6b7d79df6b"
 

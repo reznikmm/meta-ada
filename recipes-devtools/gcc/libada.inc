@@ -91,10 +91,10 @@ PACKAGES = "\
     ${PN}-staticdev \
 "
 
-LICENSE:${PN} = "GPL-3.0-or-later WITH GCC-exception-3.1"
-LICENSE:${PN}-dev = "GPL-3.0-or-later WITH GCC-exception-3.1"
-LICENSE:${PN}-dbg = "GPL-3.0-or-later WITH GCC-exception-3.1"
-LICENSE:${PN}-staticdev = "GPL-3.0-or-later WITH GCC-exception-3.1"
+LICENSE:${PN} = "GPL-3.0-with-GCC-exception"
+LICENSE:${PN}-dev = "GPL-3.0-with-GCC-exception"
+LICENSE:${PN}-dbg = "GPL-3.0-with-GCC-exception"
+LICENSE:${PN}-staticdev = "GPL-3.0-with-GCC-exception"
 
 FILES:${PN} = "${libdir}/libgna*-*.so"
 FILES:${PN}-dev = "\
