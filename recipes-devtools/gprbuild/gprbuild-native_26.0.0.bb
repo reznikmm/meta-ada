@@ -25,6 +25,10 @@ UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>\d+(\.\d+)+)"
 
 inherit native
 
+# There is no Ada front end for clang, and it has options which GCC rejects
+TOOLCHAIN = "gcc"
+TOOLCHAIN_NATIVE = "gcc"
+
 DEPENDS = "gnat-native"
 EXTRANATIVEPATH += "gnat-native"
 
