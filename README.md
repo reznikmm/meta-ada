@@ -40,6 +40,20 @@ oe-selftest -r ada
 Recipes for Ada software use `inherit gprbuild`, see `recipes-test/ada` for
 examples.
 
+## Crates of Alire
+
+recipetool can create recipes from the [index of Alire](https://alire.ada.dev):
+
+```shell
+recipetool create -o recipes-support/hmac/ alire://hmac        # latest release
+recipetool create -o recipes-support/hmac/ alire://hmac=2.0.0
+```
+
+The recipes inherit the alire class, alr isn't used. Check the license, and create
+the recipes for the dependencies which recipetool warns about. Build actions of
+the crate have to be implemented in the recipe. Set `ALIRE_INDEX` to use a local
+copy of the index.
+
 ## Updating GCC
 
 The layer uses the GCC includes of openembedded-core. When GCC gets upgraded
