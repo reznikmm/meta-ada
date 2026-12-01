@@ -2,7 +2,7 @@
 
 SUMMARY = "Thick Ada binding to zlib"
 HOMEPAGE = "https://zlib-ada.sourceforge.net/"
-LICENSE = "GPL-3.0-with-GCC-exception"
+LICENSE = "GPL-3.0-or-later WITH GCC-exception-3.1"
 LIC_FILES_CHKSUM = "file://COPYING3;md5=d32239bcb673463ab874e80d47fae504 \
                     file://COPYING.RUNTIME;md5=32c8011884adc66905d5314547136874"
 
