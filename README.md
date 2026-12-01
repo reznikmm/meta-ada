@@ -1,7 +1,8 @@
 # meta-ada
 
-OpenEmbedded layer which adds Ada support to the cross toolchain, and the
-gprbuild and xmlada recipes to build Ada software.
+OpenEmbedded layer which adds Ada support to the cross toolchain, the gprbuild
+recipe to build Ada software, and Ada libraries such as xmlada, gnatcoll-core
+and the Ada Web Server (aws).
 
 It needs the wrynose branch of openembedded-core with GCC 15.3, no changes to
 openembedded-core are needed.
@@ -32,7 +33,7 @@ ADA = ",ada"
 Then test:
 
 ```shell
-bitbake ada-helloworld ada-xmlada
+bitbake ada-helloworld ada-xmlada ada-aws
 oe-selftest -r ada
 ```
 
