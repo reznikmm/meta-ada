@@ -1,0 +1,76 @@
+--  AI-Generated: written with Claude Code (Claude Opus 5.5)
+--
+--  Configuration of gprbuild for the cross compiler. What depends on the recipe
+--  comes from the environment, see gprbuild.bbclass.
+
+configuration project Default is
+   Prefix := external ("OE_GPR_PREFIX");
+   Runtime := external ("OE_GPR_RUNTIME");
+   LD_Flags := external_as_list ("OE_GPR_LDFLAGS", " ");
+   for Target use external ("OE_GPR_TARGET");
+   for Canonical_Target use external ("OE_GPR_TARGET");
+   for Default_Language use "Ada";
+   for Runtime_Dir ("Ada") use Runtime;
+   for Archive_Builder use (Prefix & "gcc-ar", "cr");
+   for Archive_Builder_Append_Option use ("q");
+   for Archive_Indexer use (Prefix & "gcc-ranlib");
+   for Archive_Suffix use ".a";
+   for Object_Lister use (Prefix & "gcc-nm", "-g");
+   for Object_Lister_Matcher use " [TDRBSG] (.*)";
+   for Symbolic_Link_Supported use "true";
+   for Library_Major_Minor_Id_Supported use "true";
+   for Library_Builder use external ("OE_GPR_LIBEXEC") & "/gprbuild/gprlib";
+   for Library_Support use "full";
+   for Library_Auto_Init_Supported use "true";
+   for Shared_Library_Prefix use "lib";
+   for Shared_Library_Suffix use ".so";
+   for Shared_Library_Minimum_Switches use ("-shared") & LD_Flags;
+   for Library_Version_Switches use ("-Wl,-soname,");
+   package Compiler is
+      for Driver ("C") use Prefix & "gcc";
+      for Language_Kind ("C") use "file_based";
+      for Leading_Required_Switches ("C") use ("-c", "-x", "c") & external_as_list ("OE_GPR_CFLAGS", " ");
+      for Include_Switches_Via_Spec ("C") use ("cc1", "-I");
+      for Dependency_Switches ("C") use ("-MMD", "-MF", "");
+      for PIC_Option ("C") use ("-fPIC");
+      for Driver ("Ada") use Prefix & "gcc";
+      for Language_Kind ("Ada") use "unit_based";
+      for Dependency_Kind ("Ada") use "ALI_File";
+      for Leading_Required_Switches ("Ada") use ("-c", "-x", "ada", "-gnatA", "--RTS=" & Runtime) & external_as_list ("OE_GPR_ADAFLAGS", " ");
+      for PIC_Option ("Ada") use ("-fPIC");
+      for Mapping_File_Switches ("Ada") use ("-gnatem=");
+      for Mapping_Spec_Suffix ("Ada") use "%s";
+      for Mapping_Body_Suffix ("Ada") use "%b";
+      for Config_File_Switches ("Ada") use ("-gnatec=");
+      for Include_Path_File ("Ada") use "ADA_PRJ_INCLUDE_FILE";
+      for Config_Body_File_Name ("Ada") use "pragma Source_File_Name_Project (%u, Body_File_Name => ""%f"");";
+      for Config_Spec_File_Name ("Ada") use "pragma Source_File_Name_Project (%u, Spec_File_Name => ""%f"");";
+      for Config_Body_File_Name_Pattern ("Ada") use "pragma Source_File_Name_Project (Body_File_Name => ""*%b"", Casing => %c, Dot_Replacement => ""%d"");";
+      for Config_Spec_File_Name_Pattern ("Ada") use "pragma Source_File_Name_Project (Spec_File_Name => ""*%s"", Casing => %c, Dot_Replacement => ""%d"");";
+      for Config_File_Unique ("Ada") use "False";
+      for Multi_Unit_Switches ("Ada") use ("-gnateI");
+      for Multi_Unit_Object_Separator ("Ada") use "~";
+   end Compiler;
+   package Naming is
+      for Spec_Suffix ("Ada") use ".ads";
+      for Body_Suffix ("Ada") use ".adb";
+      for Spec_Suffix ("C") use ".h";
+      for Body_Suffix ("C") use ".c";
+      for Casing use "lowercase";
+      for Dot_Replacement use "-";
+   end Naming;
+   package Binder is
+      for Driver ("Ada") use external ("OE_GPR_LIBEXEC") & "/gprbuild/gprbind";
+      for Required_Switches ("Ada") use ("gnatbind_prefix=" & Prefix, "-shared", "--RTS=" & Runtime);
+      for Objects_Path_File ("Ada") use "ADA_PRJ_OBJECTS_FILE";
+      for Bindfile_Option_Substitution ("-shared") use ("-shared-libgcc");
+   end Binder;
+   package Linker is
+      for Driver use Prefix & "gcc";
+      for Required_Switches use ("-Wl,-rpath-link," & Runtime & "/adalib") & LD_Flags;
+      for Export_File_Format use "GNU";
+      for Export_File_Switch use "-Wl,--version-script=";
+      for Response_File_Format use "GCC_GNU";
+      for Max_Command_Line_Length use "8192";
+   end Linker;
+end Default;
