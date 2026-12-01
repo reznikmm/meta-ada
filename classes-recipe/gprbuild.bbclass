@@ -17,6 +17,9 @@
 # through the makefile of the software: the configuration project for the cross
 # compiler, and the options it uses, get set in the environment.
 
+# There is no Ada front end for clang, and it has options which GCC rejects
+TOOLCHAIN = "gcc"
+
 DEPENDS:append = " libada gprbuild-native"
 
 # -s also recompiles files if only the options for the compiler have changed
