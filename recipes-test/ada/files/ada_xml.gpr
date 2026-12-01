@@ -1,0 +1,14 @@
+with "xmlada_dom";
+
+project Ada_Xml is
+   Library_Type := external ("LIBRARY_TYPE");
+
+   for Source_Files use ("ada_xml.adb");
+   for Object_Dir use "obj-" & Library_Type;
+   for Exec_Dir use ".";
+   for Main use ("ada_xml.adb");
+
+   package Builder is
+      for Executable ("ada_xml.adb") use "ada-xml-" & Library_Type;
+   end Builder;
+end Ada_Xml;
