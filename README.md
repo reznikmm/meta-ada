@@ -3,7 +3,7 @@
 OpenEmbedded layer which adds Ada support to the cross toolchain, and the
 gprbuild and xmlada recipes to build Ada software.
 
-It needs the master branch of openembedded-core with GCC 16.2, no changes to
+It needs the wrynose branch of openembedded-core with GCC 15.3, no changes to
 openembedded-core are needed.
 
 ## How to use

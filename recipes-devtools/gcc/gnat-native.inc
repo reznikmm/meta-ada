@@ -42,7 +42,6 @@ EXTRA_OECONF:remove = "--enable-lto"
 SYSTEMHEADERS = "/usr/include"
 SYSTEMLIBS = "/usr/lib64/"
 SYSTEMLIBS1 = "/usr/lib/"
-SYSTEMLIBS_NONARCH = "/lib/"
 SYSTEMLOCALHEADERS = "/usr/local/include"
 
 GNAT_DYNAMIC_LINKER:x86-64 = "GLIBC_DYNAMIC_LINKER64 ld-linux-x86-64.so.2"
