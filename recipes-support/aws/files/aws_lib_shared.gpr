@@ -1,0 +1,17 @@
+--  AI-Generated: written with Claude Code (Claude Opus 5.5)
+
+abstract project AWS_Lib_Shared is
+   for Source_Files use ();
+
+   type SSL_Library_Kind is ("relocatable", "static");
+   SSL_Library_Type : SSL_Library_Kind := "relocatable";
+
+   LIB_Path := external ("AWS_LIBDIR");
+
+   S_SSL_Lib := "ssl";
+   R_SSL_Lib := "ssl";
+   S_CRY_Lib := "crypto";
+   R_CRY_Lib := "crypto";
+   S_TLS_Lib := "gnutls";
+   R_TLS_Lib := "gnutls";
+end AWS_Lib_Shared;

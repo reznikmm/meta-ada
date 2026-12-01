@@ -1,0 +1,53 @@
+Use an external zlib_ada library
+
+Link to the zlib-ada recipe instead of using the bundled binding and zlib, based
+on aws-use-external-zlib-library.patch from Fedora.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+Upstream-Status: Inappropriate [upstream bundles zlib]
+---
+diff --git a/aws.gpr b/aws.gpr
+index 7b8c007..77f9d6f 100644
+--- a/aws.gpr
++++ b/aws.gpr
+@@ -17,25 +17,17 @@
+ ------------------------------------------------------------------------------
+ 
+ with "shared";
+-with "include/zlib/zlib.gpr";
++with "zlib_ada";
+ with "templates_parser";
+ 
+ aggregate library project AWS is
+ 
+    for Project_Files use ("include/include.gpr", "src/src.gpr", "ssl/ssl.gpr");
+ 
+-   case ZLib.Zlib_Activated is
+-      when "Yes" =>
+-         for Project_Files
+-           use Project'Project_Files & ("include/zlib/zlib.gpr");
+-      when "No" =>
+-         null;
+-   end case;
+-
+    for Library_Name use "aws";
+    for Library_Kind use Shared.Library_Type;
+    for Library_Dir use Shared'Library_Dir & "/aws";
+-   for Library_Options use ("-ltemplates_parser");
++   for Library_Options use ("-ltemplates_parser", "-lzlib_ada");
+ 
+    case Shared.Library_Type is
+       when "static" | "static-pic" =>
+diff --git a/include/include.gpr b/include/include.gpr
+index 22fc243..6253f94 100644
+--- a/include/include.gpr
++++ b/include/include.gpr
+@@ -18,7 +18,7 @@
+ 
+ with "../shared";
+ 
+-with "zlib/zlib";
++with "zlib_ada";
+ 
+ library project Include is
+ 

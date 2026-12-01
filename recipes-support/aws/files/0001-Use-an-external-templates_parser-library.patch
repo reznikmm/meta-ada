@@ -1,0 +1,98 @@
+Use an external templates_parser library
+
+Link to the templates-parser recipe instead of compiling the bundled sources,
+based on aws-use-external-template-parser.patch from Fedora.
+
+Templates are read from regular files then, not from AWS.Resources.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+Upstream-Status: Inappropriate [upstream bundles templates_parser]
+---
+diff --git a/aws.gpr b/aws.gpr
+index aa856e6..7b8c007 100644
+--- a/aws.gpr
++++ b/aws.gpr
+@@ -18,6 +18,7 @@
+ 
+ with "shared";
+ with "include/zlib/zlib.gpr";
++with "templates_parser";
+ 
+ aggregate library project AWS is
+ 
+@@ -34,6 +35,7 @@ aggregate library project AWS is
+    for Library_Name use "aws";
+    for Library_Kind use Shared.Library_Type;
+    for Library_Dir use Shared'Library_Dir & "/aws";
++   for Library_Options use ("-ltemplates_parser");
+ 
+    case Shared.Library_Type is
+       when "static" | "static-pic" =>
+@@ -86,8 +88,6 @@ aggregate library project AWS is
+ 
+       --  Support files (templates)
+ 
+-      for Artifacts ("share/examples/aws/templates")
+-        use ("templates_parser/tools/templates.tads");
+       for Artifacts ("share/examples/aws/web_elements")
+         use ("web_elements/menu_css", "web_elements/notebook",
+              "web_elements/rounded_boxes", "web_elements/icons",
+@@ -106,10 +106,6 @@ aggregate library project AWS is
+ 
+       for Artifacts ("share/doc/aws") use ("docs/build/html");
+       for Artifacts ("share/doc/aws/pdf") use ("docs/build/latex/*.pdf");
+-      for Artifacts ("share/doc/aws/templates_parser")
+-        use ("templates_parser/docs/build/html");
+-      for Artifacts ("share/doc/aws/templates_parser/pdf")
+-        use ("templates_parser/docs/build/latex/*.pdf");
+ 
+       --  SOAP/WSDL templates
+ 
+diff --git a/src/src.gpr b/src/src.gpr
+index fe11297..6b25302 100644
+--- a/src/src.gpr
++++ b/src/src.gpr
+@@ -21,6 +21,7 @@ with "aws_xmlada";
+ with "../shared";
+ with "../include/include";
+ with "../ssl/ssl";
++with "templates_parser";
+ 
+ with "gnatcoll_core";
+ 
+@@ -29,7 +30,7 @@ library project Src is
+    for Languages use ("Ada", "Project file", "Makefile");
+ 
+    for Source_Dirs use
+-     ("core", "extended", "http2", "../templates_parser/src", "../config/src",
++     ("core", "extended", "http2", "../config/src",
+       "../config/ssl", ".");
+ 
+    --  XMLAda Installed, add xsrc and soap directories
+@@ -37,7 +38,7 @@ library project Src is
+    case Shared.XMLAda is
+       when "Installed" =>
+          for Source_Dirs use project'Source_Dirs &
+-           ("xsrc", "soap", "../templates_parser/xsrc");
++           ("xsrc", "soap");
+       when "Disabled" =>
+          null;
+    end case;
+@@ -129,17 +130,6 @@ library project Src is
+       for Implementation_Suffix ("Makefile") use ".txt";
+       for Implementation_Exceptions ("Makefile") use ("Makefile");
+ 
+-      -- Templates Parser
+-
+-      for Specification ("Templates_Parser.Configuration")
+-        use "templates_parser-configuration__aws.ads";
+-
+-      for Implementation ("Templates_Parser.Input")
+-        use "templates_parser-input__aws.adb";
+-
+-      for Implementation ("Templates_Parser_Tasking")
+-        use "templates_parser_tasking__standard_tasking.adb";
+-
+       --  SOCKLIB
+ 
+       for Implementation ("AWS.Net.Std")
