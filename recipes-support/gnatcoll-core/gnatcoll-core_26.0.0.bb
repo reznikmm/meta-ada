@@ -3,7 +3,7 @@
 SUMMARY = "GNAT Components Collection, core packages"
 DESCRIPTION = "General purpose Ada packages, including JSON, hashing, process and file system support."
 HOMEPAGE = "https://github.com/AdaCore/gnatcoll-core"
-LICENSE = "GPL-3.0-with-GCC-exception & BSD-2-Clause & (Apache-2.0 | CC0-1.0)"
+LICENSE = "GPL-3.0-or-later WITH GCC-exception-3.1 AND BSD-2-Clause AND (Apache-2.0 OR CC0-1.0)"
 LIC_FILES_CHKSUM = "file://COPYING3;md5=d32239bcb673463ab874e80d47fae504 \
                     file://COPYING.RUNTIME;md5=7468d2c379a2467ed99978196b45e152 \
                     file://core/src/hash/xxhash/xxhash.h;beginline=1;endline=34;md5=a399f53bfdb5cff030641fb2f625909e"
