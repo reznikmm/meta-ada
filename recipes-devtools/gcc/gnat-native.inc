@@ -48,6 +48,19 @@ SYSTEMLOCALHEADERS = "/usr/local/include"
 GNAT_DYNAMIC_LINKER:x86-64 = "GLIBC_DYNAMIC_LINKER64 ld-linux-x86-64.so.2"
 GNAT_DYNAMIC_LINKER:aarch64 = "GLIBC_DYNAMIC_LINKER ld-linux-aarch64.so.1"
 
+do_configure:prepend () {
+	# gcc and the GNAT tools can come from different places, such as when
+	# buildtools-extended is used, whose compiler doesn't support Ada
+	install -d ${WORKDIR}/host-check
+	cd ${WORKDIR}/host-check
+	rm -f check.*
+	echo 'procedure Check is begin null; end Check;' > check.adb
+	if ! gcc -c check.adb || ! gnatbind -x check.ali; then
+		bbfatal "$(readlink -f $(command -v gcc)) can't build Ada code or doesn't match $(readlink -f $(command -v gnatbind)). Use the gcc which GNAT belongs to, buildtools-extended can't be used."
+	fi
+	cd ${B}
+}
+
 do_configure:append () {
 	# Have the driver look for the dynamic linker, not all systems have /lib64
 	set -- ${GNAT_DYNAMIC_LINKER}
