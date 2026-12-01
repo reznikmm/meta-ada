@@ -1,0 +1,18 @@
+--  AI-Generated: written with Claude Code (Claude Opus 5.5)
+
+library project Zlib_Ada is
+   for Source_Files use
+     ("zlib.ads", "zlib.adb",
+      "zlib-streams.ads", "zlib-streams.adb",
+      "zlib-thin.ads", "zlib-thin.adb");
+   for Object_Dir use "obj";
+   for Library_Dir use "lib";
+   for Library_Name use "zlib_ada";
+   for Library_Kind use "relocatable";
+   for Library_Version use "libzlib_ada.so." & external ("VERSION");
+   for Library_Options use ("-lz");
+
+   package Compiler is
+      for Default_Switches ("Ada") use ("-O2", "-gnatn");
+   end Compiler;
+end Zlib_Ada;
