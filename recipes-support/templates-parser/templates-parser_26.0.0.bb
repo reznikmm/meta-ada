@@ -1,0 +1,46 @@
+# AI-Generated: written with Claude Code (Claude Opus 5.5)
+
+SUMMARY = "Templates engine of the Ada Web Server"
+DESCRIPTION = "Ada library which parses files and replaces tags in them with given values."
+HOMEPAGE = "https://github.com/AdaCore/templates-parser"
+LICENSE = "GPL-3.0-with-GCC-exception"
+LIC_FILES_CHKSUM = "file://COPYING3;md5=d32239bcb673463ab874e80d47fae504 \
+                    file://COPYING.RUNTIME;md5=32c8011884adc66905d5314547136874"
+
+SRC_URI = "git://github.com/AdaCore/templates-parser.git;protocol=https;branch=26.0;tag=v${PV}"
+SRCREV = "cc94ff9833cfe776d462b490aac9727b623742c8"
+
+UPSTREAM_CHECK_GITTAGREGEX = "v(?P<pver>\d+(\.\d+)+)"
+
+inherit gprbuild
+
+PACKAGECONFIG ??= ""
+PACKAGECONFIG[xmlada] = ",,xmlada"
+
+TP_XMLADA = "${@bb.utils.contains('PACKAGECONFIG', 'xmlada', 'Installed', 'Disabled', d)}"
+TP_OPTS = "\
+    -XVERSION=${PV} -XPRJ_BUILD=Release -XPRJ_TARGET=Linux -XTP_TASKING=Standard_Tasking \
+    -XTP_XMLADA=${TP_XMLADA} -XPROCESSORS=${@oe.utils.parallel_make_argument(d, '%d')} \
+    -XLIBRARY_TYPE=relocatable -XXMLADA_BUILD=relocatable \
+"
+
+do_configure () {
+	if [ "${TP_XMLADA}" = "Installed" ]; then
+		cp config/tp_xmlada_installed.gpr tp_xmlada.gpr
+	else
+		cp config/tp_xmlada_dummy.gpr tp_xmlada.gpr
+	fi
+}
+
+do_compile () {
+	${GPRBUILD} ${TP_OPTS} templates_parser.gpr
+}
+
+do_install () {
+	${GPRINSTALL} ${TP_OPTS} --no-build-var --ali-subdir=${baselib}/templates_parser templates_parser.gpr
+	ln -sf libtemplates_parser-${PV}.so ${D}${libdir}/libtemplates_parser.so
+}
+
+FILES_SOLIBSDEV = "${libdir}/libtemplates_parser.so"
+FILES:${PN} += "${libdir}/libtemplates_parser-${PV}.so"
+FILES:${PN}-dev += "${datadir}/gpr ${libdir}/templates_parser"
