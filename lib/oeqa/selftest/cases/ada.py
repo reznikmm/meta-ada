@@ -6,12 +6,14 @@
 # AI-Generated: written with Claude Code (Claude Opus 5.5)
 #
 
+import os
 import shutil
+import tempfile
 import unittest
 from oeqa.selftest.case import OESelftestTestCase
 from oeqa.core.decorator import OETestTag
 from oeqa.core.decorator.data import skipIfNotDataVar, skipIfNotQemu
-from oeqa.utils.commands import bitbake, runqemu
+from oeqa.utils.commands import bitbake, runCmd, runqemu
 
 def skipIfNoGnat():
     if not all(shutil.which(tool) for tool in ('gnatbind', 'gnatlink', 'gnatls', 'gnatmake')):
@@ -68,3 +70,61 @@ class AdaToolchain(OESelftestTestCase):
             _, log = qemu.run_serial('cat /tmp/aws-pong.log')
             self.assertEqual(status, 1, msg='%s\nServer:\n%s' % (output, log))
             self.assertIn('pong', output)
+
+    @skipIfNoGnat()
+    @skipIfNotDataVar("TCLIBC", "glibc", "The Ada runtime needs glibc")
+    def test_alire_recipetool(self):
+        """
+        Test that the recipes which recipetool creates for crates of Alire build,
+        and that a program can be linked with them.
+        """
+
+        recipes = tempfile.mkdtemp(prefix='alire-', dir=self.builddir)
+        self.track_for_cleanup(recipes)
+
+        features = 'ADA:forcevariable = ",ada"\n'
+        features += 'BBFILES += "%s/*.bb"\n' % recipes
+        self.write_config(features)
+
+        files = os.path.join(recipes, 'alire-test')
+        os.mkdir(files)
+        with open(os.path.join(files, 'alire_test.gpr'), 'w') as f:
+            f.write('with "hmac";\n'
+                    'project Alire_Test is\n'
+                    '   for Object_Dir use "obj";\n'
+                    '   for Exec_Dir use ".";\n'
+                    '   for Main use ("alire_test.adb");\n'
+                    'end Alire_Test;\n')
+        with open(os.path.join(files, 'alire_test.adb'), 'w') as f:
+            # The expected value is the first bytes of the HMAC
+            f.write('with Ada.Streams; use Ada.Streams;\n'
+                    'with Ada.Text_IO;\n'
+                    'with HMAC;\n'
+                    'procedure Alire_Test is\n'
+                    '   Result : constant Stream_Element_Array := HMAC.HMAC_SHA_256.HMAC\n'
+                    '     ("key", "The quick brown fox jumps over the lazy dog");\n'
+                    'begin\n'
+                    "   if Result (Result'First .. Result'First + 3) /= (16#F7#, 16#BC#, 16#83#, 16#F4#) then\n"
+                    '      raise Program_Error;\n'
+                    '   end if;\n'
+                    '   Ada.Text_IO.Put_Line ("alire works");\n'
+                    'end Alire_Test;\n')
+        with open(os.path.join(recipes, 'alire-test.bb'), 'w') as f:
+            f.write('LICENSE = "MIT"\n'
+                    'LIC_FILES_CHKSUM = "file://${COREBASE}/meta/COPYING.MIT;md5=3da9cfbcb788c80a0384361b4de20420"\n'
+                    'SRC_URI = "file://alire_test.gpr file://alire_test.adb"\n'
+                    'S = "${UNPACKDIR}"\n'
+                    'DEPENDS = "hmac"\n'
+                    'inherit gprbuild\n'
+                    'do_compile() {\n'
+                    '    ${GPRBUILD} alire_test.gpr\n'
+                    '}\n'
+                    'do_install() {\n'
+                    '    ${GPRINSTALL} --mode=usage alire_test.gpr\n'
+                    '}\n')
+
+        # This has to come last, recipetool removes the directory if it's empty
+        for crate in ('sha1', 'sha2', 'hmac'):
+            runCmd('recipetool create -o %s/ alire://%s' % (recipes, crate))
+
+        bitbake('alire-test')
