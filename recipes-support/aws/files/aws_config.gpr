@@ -1,0 +1,8 @@
+--  AI-Generated: written with Claude Code (Claude Opus 5.5)
+
+abstract project AWS_Config is
+   for Source_Dirs use ();
+
+   type SOCKET_Type is ("std", "openssl", "gnutls");
+   SOCKET : SOCKET_Type := external ("SOCKET");
+end AWS_Config;

@@ -1,0 +1,5 @@
+--  AI-Generated: written with Claude Code (Claude Opus 5.5)
+
+abstract project AWS_XMLADA is
+   for Source_Dirs use ();
+end AWS_XMLADA;

@@ -1,0 +1,19 @@
+aws.gpr: set the version of the shared library
+
+Without it the library has no SONAME which dependent packages could use.
+
+AI-Generated: Uses Claude Code (Claude Opus 5.5)
+Upstream-Status: Pending
+---
+diff --git a/aws.gpr b/aws.gpr
+index 77f9d6f..b804e6b 100644
+--- a/aws.gpr
++++ b/aws.gpr
+@@ -25,6 +25,7 @@ aggregate library project AWS is
+    for Project_Files use ("include/include.gpr", "src/src.gpr", "ssl/ssl.gpr");
+ 
+    for Library_Name use "aws";
++   for Library_Version use "libaws.so." & external ("AWS_VERSION", "0");
+    for Library_Kind use Shared.Library_Type;
+    for Library_Dir use Shared'Library_Dir & "/aws";
+    for Library_Options use ("-ltemplates_parser", "-lzlib_ada");
