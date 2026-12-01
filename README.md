@@ -1,49 +1,58 @@
 # meta-ada
-Meta layer for Yocto which adds support for Ada. 
 
-## How to try
+OpenEmbedded layer which adds Ada support to the cross toolchain, and the
+gprbuild and xmlada recipes to build Ada software.
 
-To build the Ada crosscompiler, you need a native GNAT of the same (or previous) version. You can install it from Alire or from packages. If you install it in Fedora run:
+It needs the master branch of openembedded-core with GCC 16.2, no changes to
+openembedded-core are needed.
+
+## How to use
+
+Install GNAT on the build host. It can be older than the GCC of the cross
+toolchain, as it is only used to build a native GNAT of the same version:
 
 ```shell
-dnf install gcc-gnat libgnat-devel libstdc++-static
+dnf install gcc-gnat libgnat-devel   # Fedora
+apt install gnat                     # Debian
 ```
 
-* create `libgnat.a` to have static executables:
+Add the layer:
 
-  ```shell
-  ln -s libgnat_pic.a /usr/lib/gcc/x86_64-redhat-linux/14/adalib/libgnat.a
-  ```
+```shell
+bitbake-layers add-layer ../meta-ada
+```
 
-* install rpms need for yocto
+Adding the layer does not change any build. Enable Ada in `local.conf` or in
+the distro configuration:
 
-* clone yocto styhead
-* create new `build`
-  ```shell
-  source oe-init-build-env
-  ```
+```
+ADA = ",ada"
+```
 
-* Append `meta-ada` layer
-  ```shell
-  bitbake-layers add-layer ../meta-ada
-  ```
+Then test:
 
-* Build `gcc-cross`, `libada`:
-  ```shell
-  bitbake gcc-cross-x86_64
-  bitbake libada
-  ```
+```shell
+bitbake ada-helloworld ada-xmlada
+oe-selftest -r ada
+```
 
-* Then test
-  ```shell
-  echo 'IMAGE_INSTALL:append = " hello"' >> conf/local.conf
-  bitbake core-image-minimal
-  runqemu qemux86-64
-  # Login root
-  hello
-  # See Hello output
-  ```
+Recipes for Ada software use `inherit gprbuild`, see `recipes-test/ada` for
+examples.
 
-##  Known issue
+## Updating GCC
 
-* We don't enable Ada in target native gcc. We have Ada only in cross gcc for now.
+The layer uses the GCC includes of openembedded-core. When GCC gets upgraded
+there, rename `gnat-native_*.bb`, `libada_*.bb` and `gcc-cross_*.bbappend`.
+
+## Known limitations
+
+* No musl support, the Ada runtime of GCC needs glibc functions.
+* No Ada in the target and SDK compilers.
+* The gprbuild class does not support C++.
+
+## Maintainer
+
+* Maxim Reznik <reznikmm@gmail.com>
+
+Send patches as pull requests to https://github.com/reznikmm/meta-ada. See
+[SECURITY.md](SECURITY.md) for security issues.
