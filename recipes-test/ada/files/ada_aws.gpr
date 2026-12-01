@@ -1,0 +1,13 @@
+with "aws";
+
+project Ada_AWS is
+   for Source_Files use ("aws_ping.adb", "aws_pong.adb", "pong_callback.ads", "pong_callback.adb");
+   for Object_Dir use "obj";
+   for Exec_Dir use ".";
+   for Main use ("aws_ping.adb", "aws_pong.adb");
+
+   package Builder is
+      for Executable ("aws_ping.adb") use "aws-ping";
+      for Executable ("aws_pong.adb") use "aws-pong";
+   end Builder;
+end Ada_AWS;
