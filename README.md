@@ -1,8 +1,8 @@
 # meta-ada
 
 OpenEmbedded layer which adds Ada support to the cross toolchain, the gprbuild
-recipe to build Ada software, and Ada libraries such as xmlada, gnatcoll-core
-and the Ada Web Server (aws).
+recipe to build Ada software, Ada libraries such as xmlada, gnatcoll-core and
+the Ada Web Server (aws), and the AUnit unit testing framework.
 
 It needs the wrynose branch of openembedded-core with GCC 15.3, no changes to
 openembedded-core are needed.
