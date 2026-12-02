@@ -40,6 +40,11 @@ oe-selftest -r ada
 Recipes for Ada software use `inherit gprbuild`, see `recipes-test/ada` for
 examples.
 
+Recipes of Ada code which their layer maintains can set `GPRBUILD_STRICT = "1"`
+to build it with all warnings as errors, validity checks, assertions and the
+GNAT style checks with lines of up to 120 characters
+(`GPRBUILD_STRICT_ADAFLAGS`).
+
 ## Crates of Alire
 
 recipetool can create recipes from the [index of Alire](https://alire.ada.dev):

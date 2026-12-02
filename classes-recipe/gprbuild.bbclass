@@ -33,6 +33,14 @@ GPRINSTALL = "gprinstall -p -f --no-manifest --prefix=${D}${prefix} --exec-subdi
 # The options for warnings about format strings aren't valid for Ada. The
 # switches aren't recorded in the debug info as they contain build paths.
 GPRBUILD_ADAFLAGS ?= "${@' '.join(o for o in d.getVar('HOST_CC_ARCH').split() if o not in (d.getVar('SECURITY_STRINGFORMAT') or '').split())} ${TOOLCHAIN_OPTIONS} ${SELECTED_OPTIMIZATION} ${DEBUG_PREFIX_MAP} -gno-record-gcc-switches"
+# Recipes of Ada code which they maintain themselves can set GPRBUILD_STRICT to
+# "1": all warnings, as errors, validity checks, assertions and the GNAT style
+# checks, with lines of up to 120 characters. The switches of a project file
+# come after these and override them.
+GPRBUILD_STRICT ?= "0"
+GPRBUILD_STRICT_ADAFLAGS ?= "-gnatwa -gnatwe -gnatVa -gnata -gnaty3abcefhiklnprtM120"
+GPRBUILD_ADAFLAGS:append = "${@' ${GPRBUILD_STRICT_ADAFLAGS}' if bb.utils.to_boolean(d.getVar('GPRBUILD_STRICT')) else ''}"
+
 GPRBUILD_CFLAGS ?= "${HOST_CC_ARCH}${TOOLCHAIN_OPTIONS} ${CFLAGS}"
 GPRBUILD_LDFLAGS ?= "${HOST_CC_ARCH}${TOOLCHAIN_OPTIONS} ${LDFLAGS} ${DEBUG_PREFIX_MAP} -gno-record-gcc-switches"
 
