@@ -1,0 +1,28 @@
+aws.gpr: link templates_parser and zlib_ada only into the shared library
+
+A static library takes Library_Options as object files, so the static
+build failed.
+
+AI-Generated: Uses Devin (Claude Opus 5.5)
+Upstream-Status: Pending
+---
+diff --git a/aws.gpr b/aws.gpr
+index b804e6b..f8c452b 100644
+--- a/aws.gpr
++++ b/aws.gpr
+@@ -28,13 +28,14 @@ aggregate library project AWS is
+    for Library_Version use "libaws.so." & external ("AWS_VERSION", "0");
+    for Library_Kind use Shared.Library_Type;
+    for Library_Dir use Shared'Library_Dir & "/aws";
+-   for Library_Options use ("-ltemplates_parser", "-lzlib_ada");
+ 
+    case Shared.Library_Type is
+       when "static" | "static-pic" =>
+          null;
+ 
+       when "relocatable" =>
++         for Library_Options use ("-ltemplates_parser", "-lzlib_ada");
++
+          case Shared.S_Target is
+             when "Windows_NT" =>
+                for Library_Options use ("-lwsock32", "-lws2_32");
