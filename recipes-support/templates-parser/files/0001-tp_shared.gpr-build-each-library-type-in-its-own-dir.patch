@@ -1,0 +1,21 @@
+tp_shared.gpr: build each library type in its own directory
+
+The objects and libraries of a static build replaced those of a relocatable
+build, so both could not be installed.
+
+AI-Generated: Uses Devin (Claude Opus 5.5)
+Upstream-Status: Pending
+---
+diff --git a/tp_shared.gpr b/tp_shared.gpr
+index 29bddb3..ab0cdf2 100644
+--- a/tp_shared.gpr
++++ b/tp_shared.gpr
+@@ -39,7 +39,7 @@ abstract project TP_Shared is
+ 
+    Version := external ("VERSION", "dev");
+ 
+-   Build_Dir := ".build";
++   Build_Dir := ".build/" & Library_Type;
+ 
+    Adaflags := external_as_list ("ADAFLAGS", " ");
+    Ldflags := external_as_list ("LDFLAGS", " ");
