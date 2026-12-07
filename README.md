@@ -40,6 +40,10 @@ oe-selftest -r ada
 Recipes for Ada software use `inherit gprbuild`, see `recipes-test/ada` for
 examples.
 
+gnatcoll-core, aws, templates-parser and zlib-ada install a relocatable and a
+static library. Projects which use them pick one with `-XLIBRARY_TYPE=static`;
+the relocatable one is the default, except for gnatcoll-core.
+
 Recipes of Ada code which their layer maintains can set `GPRBUILD_STRICT = "1"`
 to build it with all warnings as errors, validity checks, assertions and the
 GNAT style checks with lines of up to 120 characters

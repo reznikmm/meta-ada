@@ -11,6 +11,7 @@ SRC_URI = "git://github.com/AdaCore/aws.git;protocol=https;branch=26.0;tag=v${PV
            file://0001-Use-an-external-templates_parser-library.patch \
            file://0002-Use-an-external-zlib_ada-library.patch \
            file://0003-aws.gpr-set-the-version-of-the-shared-library.patch \
+           file://0004-aws.gpr-link-templates_parser-and-zlib_ada-only-into-the-shared-library.patch \
            file://aws_config.gpr \
            file://aws_lib_shared.gpr \
            file://aws_xmlada.gpr \
@@ -37,7 +38,6 @@ AWS_OPTS = "\
     -XPRJ_XMLADA=${AWS_XMLADA} -XSOCKET=openssl -XSSL_DYNAMIC=false -XTARGET=${HOST_SYS} \
     -XAWS_LIBDIR=${STAGING_LIBDIR} -XAWS_VERSION=${PV} \
     -XTGT_DIR=${B}/${HOST_SYS} -XPROCESSORS=${@oe.utils.parallel_make_argument(d, '%d')} \
-    -XLIBRARY_TYPE=relocatable -XXMLADA_BUILD=relocatable \
 "
 
 do_configure () {
@@ -64,15 +64,23 @@ do_configure () {
 }
 
 do_compile () {
-	${GPRBUILD} ${AWS_OPTS} aws.gpr
+	for type in relocatable static; do
+		${GPRBUILD} ${AWS_OPTS} -XLIBRARY_TYPE=$type -XXMLADA_BUILD=$type aws.gpr
+	done
 }
 
 do_install () {
-	${GPRINSTALL} ${AWS_OPTS} --no-build-var --ali-subdir=${baselib}/aws aws.gpr
+	${GPRINSTALL} ${AWS_OPTS} -XLIBRARY_TYPE=relocatable -XXMLADA_BUILD=relocatable --build-var=LIBRARY_TYPE \
+		--build-name=relocatable --ali-subdir=${baselib}/aws aws.gpr
+	${GPRINSTALL} ${AWS_OPTS} -XLIBRARY_TYPE=static -XXMLADA_BUILD=static --build-var=LIBRARY_TYPE \
+		--build-name=static --lib-subdir=${baselib}/aws/static --ali-subdir=${baselib}/aws/static aws.gpr
 	ln -sf libaws.so.${PV} ${D}${libdir}/libaws.so
 	sed -i -e '/package Linker is/,/end Linker;/d' ${D}${datadir}/gpr/aws.gpr
+	sed -i -e '/package Install is/i\   package Linker is\n      for Linker_Options use ("-lssl", "-lcrypto");\n   end Linker;\n' \
+		${D}${datadir}/gpr/aws.gpr
 
 	rm -rf ${D}${datadir}/examples ${D}${datadir}/gps
 }
 
 FILES:${PN}-dev += "${datadir}/gpr ${libdir}/aws"
+FILES:${PN}-staticdev += "${libdir}/aws/static/*.a"
