@@ -27,12 +27,19 @@ do_configure () {
 }
 
 do_compile () {
-	${GPRBUILD} -XVERSION=${ZLIB_ADA_VERSION} zlib_ada.gpr
+	for type in relocatable static; do
+		${GPRBUILD} -XLIBRARY_TYPE=$type -XVERSION=${ZLIB_ADA_VERSION} zlib_ada.gpr
+	done
 }
 
 do_install () {
-	${GPRINSTALL} -XVERSION=${ZLIB_ADA_VERSION} --no-build-var --ali-subdir=${baselib}/zlib_ada zlib_ada.gpr
+	${GPRINSTALL} -XLIBRARY_TYPE=relocatable -XVERSION=${ZLIB_ADA_VERSION} --build-var=LIBRARY_TYPE \
+		--build-name=relocatable --ali-subdir=${baselib}/zlib_ada zlib_ada.gpr
+	${GPRINSTALL} -XLIBRARY_TYPE=static -XVERSION=${ZLIB_ADA_VERSION} --build-var=LIBRARY_TYPE \
+		--build-name=static --lib-subdir=${baselib}/zlib_ada/static --ali-subdir=${baselib}/zlib_ada/static \
+		zlib_ada.gpr
 	ln -sf libzlib_ada.so.${ZLIB_ADA_VERSION} ${D}${libdir}/libzlib_ada.so
 }
 
 FILES:${PN}-dev += "${datadir}/gpr ${libdir}/zlib_ada"
+FILES:${PN}-staticdev += "${libdir}/zlib_ada/static/*.a"
