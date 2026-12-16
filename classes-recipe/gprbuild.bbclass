@@ -15,12 +15,15 @@
 #
 # Recipes can call ${GPRBUILD} and ${GPRINSTALL}, or gprbuild and gprinstall
 # through the makefile of the software: the configuration project for the cross
-# compiler, and the options it uses, get set in the environment.
+# compiler, and the options it uses, get set in the environment. Native recipes
+# build with gnat-native, for which gprconfig writes the configuration project.
 
 # There is no Ada front end for clang, and it has options which GCC rejects
 TOOLCHAIN = "gcc"
 
-DEPENDS:append = " libada gprbuild-native"
+DEPENDS:append:class-target = " libada gprbuild-native"
+DEPENDS:append:class-native = " gnat-native gprbuild-native"
+EXTRANATIVEPATH:append:class-native = " gnat-native"
 
 # -s also recompiles files if only the options for the compiler have changed
 GPRBUILD = "gprbuild -p -s -v ${@oe.utils.parallel_make_argument(d, '-j%d')}"
@@ -45,6 +48,7 @@ GPRBUILD_CFLAGS ?= "${HOST_CC_ARCH}${TOOLCHAIN_OPTIONS} ${CFLAGS}"
 GPRBUILD_LDFLAGS ?= "${HOST_CC_ARCH}${TOOLCHAIN_OPTIONS} ${LDFLAGS} ${DEBUG_PREFIX_MAP} -gno-record-gcc-switches"
 
 export GPR_CONFIG = "${STAGING_DATADIR_NATIVE}/gpr/oe.cgpr"
+GPR_CONFIG:class-native = "${WORKDIR}/gprbuild/native.cgpr"
 export GPR_PROJECT_PATH = "${STAGING_DATADIR}/gpr"
 export OE_GPR_TARGET = "${HOST_SYS}"
 export OE_GPR_PREFIX = "${HOST_PREFIX}"
@@ -66,6 +70,17 @@ gprbuild_strip_paths () {
 	done
 }
 do_install[postfuncs] += "gprbuild_strip_paths"
+
+gprbuild_configure () {
+	:
+}
+gprbuild_configure:class-native () {
+	compilers=${STAGING_BINDIR_NATIVE}/gnat-native
+	runtime=$(dirname ${STAGING_LIBDIR_NATIVE}/gnat-native/gcc/${BUILD_SYS}/*/adalib)
+	mkdir -p ${WORKDIR}/gprbuild
+	gprconfig --batch --config=Ada,,$runtime,$compilers --config=C,,,$compilers -o ${GPR_CONFIG}
+}
+do_compile[prefuncs] += "gprbuild_configure"
 
 python () {
     if "ada" not in (d.getVar("ADA") or ""):

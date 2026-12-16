@@ -17,20 +17,27 @@ inherit gprbuild
 
 GNATCOLL_OPTS = "-XGNATCOLL_VERSION=${PV} -XGNATCOLL_OS=unix -XGNATCOLL_BUILD_MODE=PROD"
 GNATCOLL_TYPES = "static relocatable"
+GNATCOLL_TYPES:class-native = "static"
 
-GPR_PROJECT_PATH:prepend = "${S}/minimal:"
+GNATCOLL_COMPONENTS = "minimal core"
+GNATCOLL_COMPONENTS:class-native = "minimal core projects"
+DEPENDS:append:class-native = " libgpr"
+
+GPR_PROJECT_PATH:prepend = "${S}/minimal:${S}/core:"
 
 do_configure[noexec] = "1"
 
 do_compile () {
 	for type in ${GNATCOLL_TYPES}; do
-		${GPRBUILD} -XLIBRARY_TYPE=$type ${GNATCOLL_OPTS} core/gnatcoll_core.gpr
+		for lib in ${GNATCOLL_COMPONENTS}; do
+			[ $lib = minimal ] || ${GPRBUILD} -XLIBRARY_TYPE=$type ${GNATCOLL_OPTS} $lib/gnatcoll_$lib.gpr
+		done
 	done
 }
 
 do_install () {
 	for type in ${GNATCOLL_TYPES}; do
-		for lib in minimal core; do
+		for lib in ${GNATCOLL_COMPONENTS}; do
 			${GPRINSTALL} -XLIBRARY_TYPE=$type ${GNATCOLL_OPTS} \
 				--lib-subdir=${baselib}/gnatcoll_$lib/$type \
 				--install-name=gnatcoll_$lib --build-var=LIBRARY_TYPE --build-var=GNATCOLL_BUILD \
@@ -50,3 +57,5 @@ do_install () {
 
 FILES:${PN}-dev += "${datadir}/gpr ${libdir}/gnatcoll_*"
 FILES:${PN}-staticdev += "${libdir}/gnatcoll_*/static/*/*.a ${libdir}/gnatcoll_*/static/*.a"
+
+BBCLASSEXTEND = "native"
