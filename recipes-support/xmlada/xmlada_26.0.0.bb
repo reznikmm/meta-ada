@@ -16,6 +16,7 @@ inherit gprbuild
 
 XMLADA_OPTS = "-XXMLADA_BUILD_MODE=Production"
 XMLADA_TYPES = "static relocatable"
+XMLADA_TYPES:class-native = "static"
 
 do_configure () {
 	./configure --prefix=${prefix} --build=${BUILD_SYS} --host=${HOST_SYS} --target=${TARGET_SYS} --enable-shared
@@ -40,6 +41,7 @@ do_install () {
 
 	# Only links to the shared libraries get installed in libdir, swap them
 	for lib in ${D}${libdir}/xmlada/relocatable/xmlada/*.so.${PV}; do
+		[ -e $lib ] || continue
 		name=$(basename $lib)
 		mv -f $lib ${D}${libdir}/$name
 		ln -sr ${D}${libdir}/$name $lib
@@ -50,3 +52,5 @@ do_install () {
 FILES:${PN}-dev += "${datadir}/gpr ${libdir}/xmlada"
 FILES:${PN}-staticdev += "${libdir}/xmlada/static/xmlada/*.a"
 FILES:${PN}-doc += "${datadir}/examples"
+
+BBCLASSEXTEND = "native"
