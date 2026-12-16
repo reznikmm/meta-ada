@@ -3,7 +3,7 @@
 SUMMARY = "Pretty printer library for Ada"
 DESCRIPTION = "A port of the document algebra of Prettier, which Langkit's support library uses."
 HOMEPAGE = "https://github.com/AdaCore/prettier-ada"
-LICENSE = "Apache-2.0-with-LLVM-exception"
+LICENSE = "Apache-2.0 WITH LLVM-exception"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=e294e117d1b9e8791ea6d983eb58f578"
 
 SRC_URI = "git://github.com/AdaCore/prettier-ada.git;protocol=https;branch=26.0;tag=v${PV}"

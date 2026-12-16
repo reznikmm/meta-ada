@@ -3,7 +3,7 @@
 SUMMARY = "Markdown parser for Ada"
 DESCRIPTION = "AdaCore's CommonMark parser, which GNATdoc uses."
 HOMEPAGE = "https://github.com/AdaCore/markdown"
-LICENSE = "Apache-2.0-with-LLVM-exception"
+LICENSE = "Apache-2.0 WITH LLVM-exception"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=9b671206428584a8e65b0025380ef4e7"
 
 SRC_URI = "git://github.com/AdaCore/markdown.git;protocol=https;branch=26.0;tag=v${PV}"

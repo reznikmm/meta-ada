@@ -4,7 +4,7 @@ SUMMARY = "GNATdoc, the documentation generator of GNAT"
 DESCRIPTION = "Generates HTML documentation of Ada projects from the comments of their specs, with the tags \
 @param, @return and @exception, on the build host."
 HOMEPAGE = "https://github.com/AdaCore/gnatdoc"
-LICENSE = "GPL-3.0-or-later & GPL-3.0-with-GCC-exception & Apache-2.0-with-LLVM-exception"
+LICENSE = "GPL-3.0-or-later AND GPL-3.0-or-later WITH GCC-exception-3.1 AND Apache-2.0 WITH LLVM-exception"
 LIC_FILES_CHKSUM = "file://LICENSE;md5=4e6aaa37c2aace4676a0e1691feece4b \
                     file://LICENSE.GPL-3.0-OR-LATER;md5=968be3ecf16deed4421a739a8e1fb9f5 \
                     file://LICENSE.GCC-EXCEPTION-3.1;md5=4a64e3fe2a88dd6e91c82731c8b7f133 \

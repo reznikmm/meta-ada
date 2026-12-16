@@ -3,7 +3,7 @@
 SUMMARY = "GNAT Components Collection, bindings to GMP and iconv"
 DESCRIPTION = "Ada bindings of the GNU Multiple Precision library and of iconv, which GPR2 and Libadalang use."
 HOMEPAGE = "https://github.com/AdaCore/gnatcoll-bindings"
-LICENSE = "GPL-3.0-with-GCC-exception"
+LICENSE = "GPL-3.0-or-later WITH GCC-exception-3.1"
 LIC_FILES_CHKSUM = "file://COPYING3;md5=d32239bcb673463ab874e80d47fae504 \
                     file://COPYING.RUNTIME;md5=7468d2c379a2467ed99978196b45e152"
 

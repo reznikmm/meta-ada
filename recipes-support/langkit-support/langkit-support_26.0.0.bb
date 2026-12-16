@@ -3,7 +3,7 @@
 SUMMARY = "Support library of the parsers which Langkit generates"
 DESCRIPTION = "The runtime of Langkit's generated libraries, which Libadalang needs."
 HOMEPAGE = "https://github.com/AdaCore/langkit"
-LICENSE = "Apache-2.0-with-LLVM-exception"
+LICENSE = "Apache-2.0 WITH LLVM-exception"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=e3072fe7273f9f9bd1bd692d8aaa4c02"
 
 SRC_URI = "git://github.com/AdaCore/langkit.git;protocol=https;branch=26.0;tag=v${PV}"

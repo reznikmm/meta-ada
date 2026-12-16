@@ -3,7 +3,7 @@
 SUMMARY = "VSS, Unicode text handling for Ada"
 DESCRIPTION = "The text, string and character handling of VSS (Virtual String System)."
 HOMEPAGE = "https://github.com/AdaCore/vss-text"
-LICENSE = "Apache-2.0-with-LLVM-exception"
+LICENSE = "Apache-2.0 WITH LLVM-exception"
 LIC_FILES_CHKSUM = "file://LICENSE.txt;md5=6a387e224e5e48470963e4003803d9c2"
 
 SRC_URI = "git://github.com/AdaCore/vss-text.git;protocol=https;branch=26.0;tag=v${PV}"
