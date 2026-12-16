@@ -17,6 +17,7 @@ inherit gprbuild
 
 GNATCOLL_OPTS = "-XGNATCOLL_VERSION=${PV} -XGNATCOLL_OS=unix -XGNATCOLL_BUILD_MODE=PROD"
 GNATCOLL_TYPES = "static relocatable"
+GNATCOLL_TYPES:class-native = "static"
 
 GPR_PROJECT_PATH:prepend = "${S}/minimal:"
 
@@ -50,3 +51,5 @@ do_install () {
 
 FILES:${PN}-dev += "${datadir}/gpr ${libdir}/gnatcoll_*"
 FILES:${PN}-staticdev += "${libdir}/gnatcoll_*/static/*/*.a ${libdir}/gnatcoll_*/static/*.a"
+
+BBCLASSEXTEND = "native"
