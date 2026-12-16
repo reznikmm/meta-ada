@@ -47,6 +47,8 @@ do_install () {
 		ln -sr ${D}${libdir}/$name $lib
 		ln -sf $name ${D}${libdir}/${name%.${PV}}
 	done
+
+	rm -rf ${D}${datadir}/examples
 }
 
 FILES:${PN}-dev += "${datadir}/gpr ${libdir}/gnatcoll_*"
